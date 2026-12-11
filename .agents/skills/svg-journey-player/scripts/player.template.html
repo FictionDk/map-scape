@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f7f4e9"><title>行程图</title>
+<style>
+:root{color-scheme:light;--paper:#f7f4e9;--ink:#2b2b26;--muted:#6b6a5e;--rule:#c9c6b4;--accent:#a13f2c}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.6 'Noto Sans CJK SC','Microsoft YaHei',sans-serif}
+main{max-width:1400px;margin:auto;padding:20px clamp(14px,3vw,40px)}
+h1,h2{font-family:'Noto Serif CJK SC','Songti SC',serif;margin:0}h1{font-size:22px;margin-bottom:6px}h2{font-size:19px;margin:2px 0}
+figure{margin:0}
+.map-scroll{border:1px solid var(--rule);overflow:auto;background:#fff}
+.map-scroll:not(.zoom) svg{max-height:75vh}.map-scroll.zoom{max-height:75vh}
+.caption{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:8px}
+.caption span{display:inline-flex;align-items:center;gap:6px}
+.caption i{width:18px;height:0;border-top:3px solid #4c9097}
+.caption i.spec{border-top:2px dashed var(--accent)}
+.journey-reveal{fill:none;stroke:#fff;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.journey-ink.journey-spec{stroke-dasharray:7 5}
+aside{margin-top:16px;display:grid;gap:14px}
+.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+button{font:inherit;padding:4px 14px;border:1px solid var(--rule);background:#fff;color:inherit;cursor:pointer}
+button[aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+button[disabled]{opacity:.45;cursor:default}
+input[type=range]{flex:1;min-width:200px}
+output{font:600 13px/1.4 ui-monospace,monospace}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days button{padding:2px 9px;font-size:13px}
+.days button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
+#note,#distance,#evidence{margin:4px 0}
+#distance,#evidence{font-size:13px;color:var(--muted)}
+</style>
+<main>
+<h1>行程图</h1>
+<figure><div class="map-scroll" id="map-scroll" tabindex="0" aria-label="行程底图，可放大后滚动查看">@@MAP@@</div>
+<figcaption class="caption"><span><i></i>已走行程</span><span><i class="spec"></i>推测段</span><button id="zoom" aria-pressed="false">放大地图</button></figcaption></figure>
+<aside aria-label="行程播放器">
+<section aria-live="polite" aria-atomic="true">
+<div class="eyebrow"><span id="date"></span></div>
+<div>第 <output id="day-no">01</output> 日</div>
+<h2 id="place"></h2>
+<p id="note"></p>
+<p id="distance"></p>
+<p id="evidence"></p>
+</section>
+<section>
+<label class="eyebrow" for="seek">播放进度 <output id="status"></output></label>
+<input id="seek" type="range" min="0" max="1" step="0.001" value="0" aria-label="行程时间，可拖动回退">
+<div class="row"><button id="back" aria-pressed="false" title="从当前位置向前倒放">倒放</button><button id="play">播放</button><button id="prev" title="跳到上一日的起点">上一日</button></div>
+<div class="row"><button id="slower">减速</button><output id="rate" aria-label="播放倍率">1×</output><button id="faster">加速</button></div>
+</section>
+<nav aria-label="按日跳转"><div class="eyebrow">逐日索引</div><div id="days" class="days"></div></nav>
+</aside>
+</main>
+<script type="application/json" id="journey-data">@@DATA@@</script>
+<script>document.getElementById('seek').max = JSON.parse(document.getElementById('journey-data').textContent).length;</script>
+<script>@@PLAYER@@</script></html>

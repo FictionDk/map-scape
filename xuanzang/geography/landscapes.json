@@ -1,0 +1,13 @@
+{
+ "note": "现代参照景观：代表地为排字锚点与局地图符示意，不圈边界、不铺面；非唐代植被或地貌复原，也不代表当代保护区范围。坐标 WGS84 经纬度。",
+ "landscapes": [
+  {"id": "bayinbuluke", "name": "巴音布鲁克水草地", "type": "grassland",
+   "lon": 84.1639, "lat": 42.7981,
+   "basis": "UNESCO 新疆天山 1414-003 巴音布鲁克区域代表点 84°09′50″E、42°47′53″N",
+   "url": "https://whc.unesco.org/en/list/1414/maps/"},
+  {"id": "gashun-gobi", "name": "噶顺戈壁", "type": "gravel-gobi",
+   "lon": 95.6, "lat": 42.3,
+   "basis": "Britannica「Gobi」地理与地貌说明：哈密以东、北山以北的噶顺戈壁内区域排字点（约位）",
+   "url": "https://www.britannica.com/place/Gobi"}
+ ]
+}

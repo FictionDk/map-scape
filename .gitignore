@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*~
+
+# Temp render/check artifacts (verification outputs live under /tmp, never in-repo)
+*.tmp.png

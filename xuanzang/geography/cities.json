@@ -1,0 +1,152 @@
+{
+ "source": "GeoNames cities5000",
+ "license": "CC BY 4.0",
+ "url": "https://download.geonames.org/export/dump/",
+ "snapshot": "2026-12-11",
+ "cities": [
+  {
+   "name": "西安",
+   "geonames_id": 1790630,
+   "lon": 108.92861,
+   "lat": 34.25833,
+   "admin1": "CN",
+   "population": 12952907
+  },
+  {
+   "name": "兰州",
+   "geonames_id": 1804430,
+   "lon": 103.83987,
+   "lat": 36.05701,
+   "admin1": "CN",
+   "population": 4359446
+  },
+  {
+   "name": "武威",
+   "geonames_id": 1803936,
+   "lon": 102.63202,
+   "lat": 37.92672,
+   "admin1": "CN",
+   "population": 1010295
+  },
+  {
+   "name": "敦煌",
+   "geonames_id": 1529531,
+   "lon": 94.68333,
+   "lat": 40.16667,
+   "admin1": "CN",
+   "population": 186027
+  },
+  {
+   "name": "哈密",
+   "geonames_id": 1529484,
+   "lon": 93.50601,
+   "lat": 42.83393,
+   "admin1": "CN",
+   "population": 246373
+  },
+  {
+   "name": "吐鲁番",
+   "geonames_id": 1529114,
+   "lon": 89.17886,
+   "lat": 42.94769,
+   "admin1": "CN",
+   "population": 273385
+  },
+  {
+   "name": "库车",
+   "geonames_id": 1529363,
+   "lon": 82.93249,
+   "lat": 41.71497,
+   "admin1": "CN",
+   "population": 102752
+  },
+  {
+   "name": "喀什",
+   "geonames_id": 1280849,
+   "lon": 75.98675,
+   "lat": 39.46718,
+   "admin1": "CN",
+   "population": 506640
+  },
+  {
+   "name": "和田",
+   "geonames_id": 1281019,
+   "lon": 79.93433,
+   "lat": 37.10927,
+   "admin1": "CN",
+   "population": 408894
+  },
+  {
+   "name": "比什凯克",
+   "geonames_id": 1528675,
+   "lon": 74.59,
+   "lat": 42.87,
+   "admin1": "KG",
+   "population": 900000
+  },
+  {
+   "name": "塔什干",
+   "geonames_id": 1512569,
+   "lon": 69.21627,
+   "lat": 41.26465,
+   "admin1": "UZ",
+   "population": 1978028
+  },
+  {
+   "name": "撒马尔罕",
+   "geonames_id": 1216265,
+   "lon": 66.96445,
+   "lat": 39.65456,
+   "admin1": "UZ",
+   "population": 595200
+  },
+  {
+   "name": "巴米扬",
+   "geonames_id": 1147242,
+   "lon": 67.82734,
+   "lat": 34.82156,
+   "admin1": "AF",
+   "population": 61863
+  },
+  {
+   "name": "白沙瓦",
+   "geonames_id": 1168197,
+   "lon": 71.57849,
+   "lat": 34.008,
+   "admin1": "PK",
+   "population": 4758762
+  },
+  {
+   "name": "斯利那加",
+   "geonames_id": 1255634,
+   "lon": 74.80555,
+   "lat": 34.08565,
+   "admin1": "IN",
+   "population": 1206419
+  },
+  {
+   "name": "瓦拉纳西",
+   "geonames_id": 1253405,
+   "lon": 83.01041,
+   "lat": 25.31668,
+   "admin1": "IN",
+   "population": 1164404
+  },
+  {
+   "name": "巴特那",
+   "geonames_id": 1260086,
+   "lon": 85.13563,
+   "lat": 25.59408,
+   "admin1": "IN",
+   "population": 1684297
+  },
+  {
+   "name": "金奈",
+   "geonames_id": 1264527,
+   "lon": 80.27847,
+   "lat": 13.08784,
+   "admin1": "IN",
+   "population": 4681087
+  }
+ ]
+}
