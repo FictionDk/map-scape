@@ -58,3 +58,5 @@ python3 .agents/skills/svg-journey-player/scripts/build_journey.py \
 ## 验收
 
 用浏览器工具载入成品 `index.html`，执行本技能的 `check-journey.js`，返回的 `passed` 列表须包含全部断言：逐日卡片定位、推测日虚线/有据日实线、里程文案、游标移动、暂停冻结、实测 0.25× 与 8× 速率、变速边界、上一日、倒放边界、正放终点、重播、时间轴回拖、地图缩放。全部通过才交付；断言失败时先修模板/构建器补齐协议，不得放宽断言。
+
+大图模式焦点跟踪另做 VLM 截图验收：浏览器工具执行 `scripts/capture-focus.js` 截取放大后第 1 日与最远日两张 `#map-scroll` 截图，再 `VLM_API_KEY=<key> python3 scripts/vlm-verify.py <before.png> <after.png>` 判定视角平移与游标居中（`panned`/`marker_visible`/`marker_centered` 全真退出 0）。

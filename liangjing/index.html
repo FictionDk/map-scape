@@ -11675,6 +11675,30 @@
     byId('slower').disabled = speedIndex === 0;
     byId('faster').disabled = speedIndex === speeds.length - 1;
     byId('prev').disabled = time < 1;
+    if (camFrame === null) camFrame = requestAnimationFrame(stepCamera);
+  }
+  const scroller = byId('map-scroll');
+  const FOLLOW = 0.09;      // 每帧缓动系数：视角每帧向目标移动剩余距离的 9%
+  const DEADZONE = 0.3;     // 游标偏离视口中心超过宽/高的 30% 才开始跟踪
+  let camFrame = null, camLast = null;
+  function stepCamera(now) {
+    camFrame = null;
+    if (!scroller.classList.contains('zoom') || marker.style.visibility !== 'visible') { camLast = null; return; }
+    const r = scroller.getBoundingClientRect();
+    const b = marker.getBoundingClientRect();
+    const dx = (b.left + b.width / 2) - (r.left + r.width / 2);
+    const dy = (b.top + b.height / 2) - (r.top + r.height / 2);
+    if (Math.abs(dx) <= r.width * DEADZONE && Math.abs(dy) <= r.height * DEADZONE) { camLast = null; return; } // 已入死区，停
+    // 缓动系数按帧间隔折算（16.7ms 基准），帧率无关的"缓缓跟踪"
+    const k = camLast === null ? FOLLOW : 1 - Math.pow(1 - FOLLOW, Math.min(250, Math.max(0, now - camLast)) / 16.7);
+    camLast = now;
+    const maxX = scroller.scrollWidth - scroller.clientWidth, maxY = scroller.scrollHeight - scroller.clientHeight;
+    const left = Math.max(0, Math.min(maxX, scroller.scrollLeft + dx * k));
+    const top = Math.max(0, Math.min(maxY, scroller.scrollTop + dy * k));
+    if (left === scroller.scrollLeft && top === scroller.scrollTop) { camLast = null; return; } // 滚动到界无路可走，停
+    scroller.scrollLeft = left;
+    scroller.scrollTop = top;
+    camFrame = requestAnimationFrame(stepCamera);
   }
   function stop() {
     playing = false;
