@@ -28,7 +28,7 @@ from relief_engine import (BOTTOM, LEFT, MESH_STEP, RIGHT, TOP, Elevation,
 
 ROOT = Path(__file__).resolve().parent
 
-project = make_project(60, 52, 19, 22)
+project = make_project(60, 52, 16.5, 22)
 
 HEIGHT_SCALE = 0.25  # visual vertical compression for a trans-continental span
 
@@ -38,19 +38,37 @@ LANDFORM_LABELS = [  # (中文名, 经度, 纬度, 字号, dy)：区域内排字
     ('天山', 81.5, 43.0, 16, 10),
     ('博格达山', 88.29, 43.83, 13, 0),  # UNESCO 1414-004，取代模糊的「天山支脉」
     ('塔里木盆地', 83.3, 39.4, 15, 0),
-    ('帕米尔', 73.5, 38.8, 15, 0),
+    ('秦岭', 107.6, 33.6, 12.5, 0),
+    ('渭河平原', 106.1, 34.9, 10.5, 0),
+    ('成都平原', 103.4, 30.3, 11, 0),
+    ('横断山脉', 99.2, 27.9, 12, 0),
+    ('云贵高原', 104.1, 25.6, 13, 0),
+    ('若开山脉', 93.8, 21.2, 11, 0),
+    ('长山山脉', 106.9, 16.2, 11, 0),
     ('昆仑山', 83.5, 36.0, 16, 0),
     ('青藏高原', 91.5, 33.0, 18, 0),
+    ('华北平原', 115.8, 36.3, 13, 0),
+    ('太行山', 113.6, 36.8, 13, 0),
+    ('燕山', 117.1, 40.8, 11.5, 0),
     ('喜马拉雅山', 85.8, 28.1, 16, 0),
     ('恒河平原', 82.0, 26.1, 15, 0),
     ('印度河平原', 69.3, 28.1, 14, 0),
     ('伊朗高原', 63.5, 32.3, 18, 0),
-    ('阿拉伯海', 66.8, 14.8, 24, 0),
+    ('阿拉伯海', 65.5, 24.3, 24, 0),
     ('孟加拉湾', 88.5, 16.2, 24, 0),
 ]
 
 LANDFORM_DISPLACED = {  # 实测避让：文本移出锚点时以细引线回到锚点，锚点本身不动
     '恒河平原': (-53, 0),
+}
+
+RIVER_LABEL_SEEDS = {  # 水名 → 拾取种子点：标签就近吸附到该河最折线顶点，直接标在河线旁
+    '黄河': (110.3, 35.3), '长江': (107.6, 30.0), '渭河': (108.2, 34.5), '岷江': (103.6, 29.6),
+    '雅鲁藏布—布拉马普特拉河': (92.0, 25.7), '恒河': (83.0, 25.3), '亚穆纳河': (78.2, 27.2),
+    '印度河': (70.8, 26.3), '阿姆河': (64.3, 38.4), '锡尔河': (68.8, 40.6),
+    '澜沧江—湄公河': (102.3, 18.3), '怒江—萨尔温江': (98.9, 23.8), '伊洛瓦底江': (95.6, 17.2),
+    '湄南河': (100.3, 14.8), '红河': (105.4, 20.9),
+    '珠江（西江）': (111.0, 23.1), '东江': (114.4, 23.5), '北江': (113.2, 24.3),
 }
 
 WESTERN_FILE = ROOT / 'geography/western-waterways.json'
@@ -69,7 +87,6 @@ WESTERN_DISPLAY = {  # 河名: (线宽, 颜色, 字母索引（None＝直标河�
 }
 LANDSCAPE_LABELS = {  # 景观名相对符号的文本偏移；实测重叠时只调这里，锚点不动
     'bayinbuluke': (20, -12, 'middle'),
-    'gashun-gobi': (-10, 7, 'end'),
 }
 
 class ScaledElevation:
@@ -230,6 +247,18 @@ def waterways(out):
         else:  # 优先直标
             text(out, px + dx, py + dy, river['name'], 10, '#3b7a84', anchor, font_opacity='.95')
     out.append('</g>')
+    by_name = {}
+    for name, _, points in data['rivers']:
+        by_name.setdefault(name, []).extend(points)
+    out.append('<g id="river-labels">')
+    for name, (slon, slat) in RIVER_LABEL_SEEDS.items():
+        points = by_name.get(name)
+        if not points:
+            continue
+        nearest = min(points, key=lambda p: (p[0] - slon) ** 2 + (p[1] - slat) ** 2)
+        x, y = project(*nearest)
+        text(out, x + 5, y - 4, name, 10, '#3b7a84', 'start', font_opacity='.95')
+    out.append('</g>')
 
 
 def landscapes(out):
@@ -246,6 +275,22 @@ def landscapes(out):
         text(out, x + dx, y + dy, item['name'], 10.5, '#5d6b52', anchor, font_opacity='.9')
     out.append('</g>')
 
+def deserts(out):
+    """现代沙漠／戈壁示意范围：网格之上、河线与符号之下；手绘示意面，非实测边界。"""
+    data = json.loads((ROOT / 'geography/deserts.json').read_text())
+    out.append('<g id="desert-areas">')
+    for item in data['deserts']:
+        d = geographic_path(project, item['polygon'], True)
+        title = f"{item['name']}：现代沙漠／戈壁示意范围，非实测边界（{item['basis']}）"
+        out.append(f'<path d="{d}" fill="#d8bd8c" fill-opacity=".45"/>')
+        out.append(f'<path d="{d}" fill="url(#desert-stipple)" stroke="#a98a55" stroke-width=".7" '
+                   f'stroke-dasharray="4 3"><title>{escape(title)}</title></path>')
+    out.append('</g><g id="desert-labels">')
+    for item in data['deserts']:
+        x, y = project(*item['label_at'])
+        text(out, x, y, item['name'], item.get('label_size', 11), '#7d5f33', 'middle')
+    out.append('</g>')
+
 
 def build():
     dem = ScaledElevation(Elevation.from_file(ROOT / 'geography/heights.bin.gz'))
@@ -253,7 +298,7 @@ def build():
     land_d = ' '.join(path(ring, True) for ring in rings)
     out = ['<svg xmlns="http://www.w3.org/2000/svg" id="xuanzang-terrain" width="1000" height="1000" viewBox="0 0 1000 1000" role="img" aria-labelledby="terrain-title terrain-desc" font-family="Noto Serif CJK SC,Source Han Serif SC,Droid Sans Fallback,serif">',
            '<title id="terrain-title">玄奘西行 · 现代地势基准图</title>',
-           '<desc id="terrain-desc">固定视角三维地势图，不是可旋转场景。高程取 NOAA ETOPO1，陆地与水系取 Natural Earth，均按现代资料绘制，仅作古今对照基准；不含古地名、行程线与游标。青色圆点为现代城市定位（GeoNames）；水草地与砾石戈壁为现代参照景观点，西域河道为 1:10m 选编。</desc>',
+           '<desc id="terrain-desc">固定视角三维地势图，不是可旋转场景。高程取 NOAA ETOPO1，陆地与水系取 Natural Earth，均按现代资料绘制，仅作古今对照基准；不含古地名、行程线与游标。青色圆点为现代城市定位（GeoNames）；水草地为现代参照景观点，沙漠与戈壁为现代示意范围（非实测边界），西域河道为 1:10m 选编。</desc>',
            '<defs>',
            '<linearGradient id="sea" x2=".7" y2="1"><stop stop-color="#c3dae2"/><stop offset="1" stop-color="#dfe7da"/></linearGradient>',
            f'<path id="land-outline" d="{land_d}"/>',
@@ -268,6 +313,10 @@ def build():
            '<g id="sym-grass-spring" fill="none" stroke-linecap="round">',
            '<ellipse rx="4" ry="1.6" cy="4.5" fill="#9fc3c9" fill-opacity=".9" stroke="#4d8189" stroke-width=".7"/>',
            '<path d="M-3 2Q-2.5-1-4-3M0 2Q1-1-.5-3.5M3 2Q3.5-1 2.5-3" stroke="#5f7d54" stroke-width="1"/></g>',
+           '<pattern id="desert-stipple" width="12" height="10" patternUnits="userSpaceOnUse">'
+           '<circle cx="2.5" cy="2.5" r="1.05" fill="#b08b53"/><circle cx="8.5" cy="6.5" r="1.05" fill="#b08b53"/>'
+           '<circle cx="6" cy="9" r=".7" fill="#c4a26b"/>'
+           '<path d="M1 5.5q3 1.6 6 0" fill="none" stroke="#b08b53" stroke-width=".7" opacity=".8"/></pattern>',
            '</defs>',
            '<rect width="1000" height="1000" fill="#f4efdf"/>',
            '<path d="M27 952L976 952 985 979 41 981Z" fill="#655943" opacity=".10"/>']
@@ -287,6 +336,7 @@ def build():
         _, y = project(80, lat)
         out.append(f'<path d="M18 {y:.2f}H966"/>')
     out.append('</g>')
+    deserts(out)
     landscapes(out)
     waterways(out)
     cities(out)
@@ -328,19 +378,20 @@ def build():
                    f'<tspan fill="#3b7a84" font-style="italic">{letter}</tspan> {escape(label)}</text>')
     text(out, 712, 212, 'Natural Earth 1:10m · 河网不完备，缺漏≠干涸', 8, '#7b7966')
     out.append('</g>')
-    out.append('<g transform="translate(-756 -68)">')
-    out.append('<rect x="792" y="718" width="165" height="112" rx="4" fill="#f3efdd" fill-opacity=".92" stroke="#bbc6ae"/>')
+    out.append('<g id="modern-reference-legend" transform="translate(-756 -68)">')
+    out.append('<rect x="792" y="718" width="165" height="126" rx="4" fill="#f3efdd" fill-opacity=".92" stroke="#bbc6ae"/>')
     text(out, 808, 740, '读图 · 现代参照', 13, font_weight='600')
     out.append('<circle cx="822" cy="758" r="3" fill="#f3eeda" stroke="#4d8189" stroke-width="1.2"/>')
     text(out, 844, 762, '今城市定位（GeoNames）', 9.5)
     out.append('<path d="M810 776H834" stroke="#80aeb2" stroke-width="2"/>')
     text(out, 844, 780, '现代河湖参照', 9.5)
-    out.append('<use href="#sym-grass" transform="translate(817 794) scale(.75)"/>'
-               '<use href="#sym-gravel" transform="translate(829 794) scale(.75)"/>')
-    text(out, 844, 798, '水草地／砾石戈壁（现代参照）', 9.5)
-    text(out, 808, 816, '非实时水情、非唐代水系与地貌复原', 9.5, '#7b7966')
+    out.append('<use href="#sym-grass" transform="translate(817 794) scale(.75)"/>')
+    text(out, 844, 798, '水草地（现代参照景观点）', 9.5)
+    out.append('<rect x="808" y="806" width="26" height="10" fill="url(#desert-stipple)" stroke="#b89a63" stroke-width=".6" stroke-dasharray="3 3"/>')
+    text(out, 844, 814, '沙漠／戈壁＝示意范围（现代，非实测边界）', 9.5)
+    text(out, 808, 830, '非实时水情、非唐代水系与地貌复原', 9.5, '#7b7966')
     out.append('</g></g>')
-    text(out, 31, 990, '高程 ETOPO1 · 陆形水系 Natural Earth v5.1.2（西域河道 1:10m 选编）· 城市 GeoNames · 景观点 UNESCO／Britannica · 详见 geography.md', 9, '#7f785f')
+    text(out, 31, 990, '高程 ETOPO1 · 陆形水系 Natural Earth v5.1.2（西域河道 1:10m 选编）· 城市 GeoNames · 景观与沙漠范围 UNESCO／Britannica／通行界说（示意）· 详见 geography.md', 9, '#7f785f')
     out.append('</svg>')
     (ROOT / 'terrain.svg').write_text('\n'.join(out) + '\n', encoding='utf-8')
     print('Generated xuanzang/terrain.svg from local DEM, shoreline and modern waterways')

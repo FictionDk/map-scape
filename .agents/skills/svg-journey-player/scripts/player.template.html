@@ -27,6 +27,10 @@ output{font:600 13px/1.4 ui-monospace,monospace}
 .days button[aria-current=true]{background:var(--accent);border-color:var(--accent);color:#fff}
 #note,#distance,#evidence{margin:4px 0}
 #distance,#evidence{font-size:13px;color:var(--muted)}
+.map-tip{position:fixed;z-index:9;max-width:280px;padding:7px 10px;background:#fbf8ec;border:1px solid #a7b2a1;border-radius:4px;box-shadow:0 2px 8px rgba(40,40,20,.18);font:12.5px/1.5 'Noto Sans CJK SC','Microsoft YaHei',sans-serif;color:var(--ink);pointer-events:none;white-space:pre-line}
+#date[data-kind=recorded]::after,#date[data-kind=inferred]::after{margin-left:6px;font-size:10px;font-weight:600;letter-spacing:.1em;padding:1px 5px;border-radius:2px;vertical-align:1px}
+#date[data-kind=recorded]::after{content:"文献";border:1px solid var(--ink)}
+#date[data-kind=inferred]::after{content:"推定";color:#8a6d3b;border:1px solid #b59a67}
 </style>
 <main>
 <h1>行程图</h1>

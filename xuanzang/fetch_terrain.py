@@ -28,17 +28,19 @@ ROOT = Path(__file__).resolve().parent
 OUT = ROOT / 'geography'
 
 ERDDAP = ('https://coastwatch.pfeg.noaa.gov/erddap/griddap/etopo180.csv'
-          '?altitude[(9):6:(53)][(59):6:(112)]')
+          '?altitude[(9):6:(53)][(59):6:(119)]')  # 端点外仍多返回约一个步长，axis 留余量
 NE = 'https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/'
 GEONAMES = 'https://download.geonames.org/export/dump/cities5000.zip'
 
-# Datum: make_project(60, 52, 19, 22). SVG grid: origin (0,0), spacing 3 px,
+# Datum: make_project(60, 52, 16.5, 22). SVG grid: origin (0,0), spacing 3 px,
 # 324 columns x 315 rows (max x = 969, max y = 942, engine edge margin kept).
+# sx=16.5 px/度：东界约 118.5°E——覆盖河朔（太行山、华北平原、燕山）与渤海湾西缘，
+# 不再东伸至 121°E。
 ORIGIN_LON, ORIGIN_LAT = 60.0, 52.0
-SX, SY = 19, 22
+SX, SY = 16.5, 22
 COLS, ROWS, STEP = 324, 315, 3
 
-LON_MIN, LON_MAX = 58.0, 113.0   # clip box with a margin around the plate
+LON_MIN, LON_MAX = 58.0, 119.0   # clip box with a margin around the plate
 LAT_MIN, LAT_MAX = 8.0, 54.0
 
 RIVER_SPECS = [  # (regex over name/asciiname, output name, stroke width)
@@ -49,6 +51,19 @@ RIVER_SPECS = [  # (regex over name/asciiname, output name, stroke width)
     (('Amu Darya', 'Oxus', 'Panj'), '阿姆河', 1.9),
     (('Syr Darya', 'Naryn'), '锡尔河', 1.6),
     (('Brahmaputra', 'Tsangpo', 'Yarlung'), '雅鲁藏布—布拉马普特拉河', 1.7),
+    (('Chang', 'Yangtze', 'Jinsha'), '长江', 2.4),
+    (('Mekong', 'Lancang'), '澜沧江—湄公河', 2.0),
+    (('Salween', 'Thanlwin', 'Nu Jiang'), '怒江—萨尔温江', 1.8),
+    (('Irrawaddy', 'Ayeyarwady', 'Irrawadi'), '伊洛瓦底江', 2.0),
+]
+TENM_SPECS = [  # 1:10m 补充（50m 未收录，按 name/name_en 精确匹配）：(精确名, 中文名, 线宽)
+    (('Chao Phraya',), '湄南河', 1.7),
+    (('Wei',), '渭河', 1.4),          # NE 10m 作「Wei」
+    (('Min',), '岷江', 1.4),          # NE 10m 作「Min」（dissolve 367River）
+    (('Hong', 'Red'), '红河', 1.7),   # 精确匹配，避开「Hongshui」（红水河，西江水系）
+    (('Xi',), '珠江（西江）', 1.8),   # 珠江下游干流（dissolve 96River）
+    (('Dong',), '东江', 1.3),         # dissolve 539River
+    (('Bei',), '北江', 1.3),          # dissolve 552River
 ]
 
 WESTERN_RIVERS = [  # (dissolve 精确匹配 id, 中文名, 所属水系)；水系归属人工核对（克州水文、塔里木河流域管理局），与线形采集分开注明
@@ -90,6 +105,17 @@ CITIES = [  # (中文名, alias list for name/asciiname, rough lon/lat for disam
     ('瓦拉纳西', ('Varanasi', 'Banaras', 'Benares'), (83.01, 25.32)),
     ('巴特那', ('Patna',), (85.14, 25.61)),
     ('金奈', ('Chennai', 'Madras'), (80.27, 13.08)),
+    ('太原', ('Taiyuan', "T'aiyuan"), (112.55, 37.87)),
+    ('北京', ('Beijing', 'Peking'), (116.40, 39.90)),
+    ('成都', ('Chengdu',), (104.07, 30.67)),
+    ('昆明', ('Kunming',), (102.72, 25.04)),
+    ('贵阳', ('Guiyang',), (106.63, 26.65)),
+    ('南宁', ('Nanning',), (108.32, 22.82)),
+    ('广州', ('Guangzhou', 'Canton'), (113.26, 23.13)),
+    ('河内', ('Hanoi', 'Ha Noi'), (105.85, 21.03)),
+    ('万象', ('Vientiane', 'Viangchan'), (102.63, 17.97)),
+    ('曼谷', ('Bangkok', 'Krung Thep'), (100.50, 13.75)),
+    ('仰光', ('Yangon', 'Rangoon'), (96.16, 16.87)),
 ]
 
 
@@ -209,12 +235,14 @@ def dem():
         raise ValueError(f'unexpected ERDDAP units row: {lines[1]!r}')
     # Coordinates arrive as noisy floats: quantise to the 0.1-degree grid index.
     lat_axis = [9 + 0.1 * r for r in range(441)]
-    lon_axis = [59 + 0.1 * c for c in range(531)]
+    lon_axis = [59 + 0.1 * c for c in range(601)]  # 只取 59–119.0：覆盖 plate（≤118.7）＋余量
     grid = [[None] * len(lon_axis) for _ in lat_axis]
     for line in lines[2:]:
         if not line.strip():
             continue
         lat, lon, alt = (float(v) for v in line.split(','))
+        if not (LON_MIN <= lon <= 119.0):  # 端点外服务器可能多返回，窗外行直接跳过
+            continue
         r, c = round((lat - 9) / 0.1), round((lon - 59) / 0.1)
         if not (0 <= r < len(lat_axis) and 0 <= c < len(lon_axis)):
             raise ValueError(f'coordinate outside requested window: {lat},{lon}')
@@ -284,8 +312,24 @@ def waterways():
                     for segment in clip_line(line):
                         rivers.append([label, width, [[round(x, 4), round(y, 4)] for x, y in segment]])
                 break
-    if not any(name == '黄河' for name, _, _ in rivers):
-        raise ValueError('Yellow River not matched in Natural Earth rivers')
+    text10, _ = fetch(WESTERN_URLS['rivers'])  # 50m 未收录的支流级河道，从 1:10m 补
+    for feature in json.loads(text10)['features']:
+        props = feature['properties']
+        if props.get('featurecla') != 'River':
+            continue
+        names = (props.get('name') or '', props.get('name_en') or '', props.get('name_alt') or '')
+        for keys, label, width in TENM_SPECS:
+            if any(name == key for name in names for key in keys):
+                geometry = feature['geometry']
+                lines = geometry['coordinates'] if geometry['type'] == 'MultiLineString' else [geometry['coordinates']]
+                for line in lines:
+                    for segment in clip_line_rect(line):
+                        rivers.append([label, width, [[round(x, 4), round(y, 4)] for x, y in segment]])
+                break
+    for required in ('黄河', '长江', '澜沧江—湄公河', '伊洛瓦底江', '渭河', '岷江', '湄南河', '红河',
+                     '珠江（西江）', '东江', '北江'):
+        if not any(name == required for name, _, _ in rivers):
+            raise ValueError(f'{required} not matched in Natural Earth rivers')
 
     text, _ = fetch(NE + 'ne_50m_lakes.geojson')
     lakes = []

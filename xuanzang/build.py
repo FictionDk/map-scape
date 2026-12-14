@@ -147,7 +147,9 @@ def make_journey(events, by_id):
     journey = []
     for index, event in enumerate(events):
         points = resolve_points(event['stops'], by_id)
-        journey.append({'day': index + 1, 'phase': event['phase'], 'date': event['date'],
+        journey.append({'day': index + 1, 'phase': event['phase'],
+                        'date': f"{event['ce']} · {event['tang']}",
+                        'date_kind': event['time'], 'date_rel': event['date'],
                         'place': event['place'], 'note': event['note'], 'evidence': event['evidence'],
                         'distance': distance_text(points), 'inferred': event['inferred'],
                         'points': points})
@@ -191,13 +193,17 @@ def ancient_layer(by_id, events):
         x, y = project(entry['lon'], entry['lat'])
         symbol = SYMBOLS[entry['type']][0]
         title = f"{entry['name']}（{entry['precision']}）：{entry['modern']}"
-        out.append(f'<use href="#{symbol}" transform="translate({x:.2f} {y:.2f}) scale(1.15)">'
+        if pid in counter:
+            title = f"{counter[pid]} · {title}"
+        out.append(f'<use id="anc-{pid}" href="#{symbol}" transform="translate({x:.2f} {y:.2f}) scale(1.15)">'
                    f'<title>{escape(title)}</title></use>')
         if pid in counter:
             bdx, bdy = BADGE.get(pid, (8, -9))
             bx, by = x + bdx, y + bdy
-            out.append(f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="5.4" fill="#f8f4e4" stroke="#4a3f30" stroke-width=".8"/>'
-                       f'<text x="{bx:.2f}" y="{by + 2.8:.2f}" font-size="8" text-anchor="middle" fill="#4a3f30">{counter[pid]}</text>')
+            tip = escape(f"{counter[pid]} · {entry['name']}（{entry['precision']}）：{entry['modern']}")
+            out.append(f'<g data-tip="{tip}">'
+                       f'<circle cx="{bx:.2f}" cy="{by:.2f}" r="5.4" fill="#f8f4e4" stroke="#4a3f30" stroke-width=".8"/>'
+                       f'<text x="{bx:.2f}" y="{by + 2.8:.2f}" font-size="8" text-anchor="middle" fill="#4a3f30">{counter[pid]}</text></g>')
         note = HISTORICAL_NOTES.get(pid)
         if note:
             nx, ny = (bx, by) if pid in counter else (x + 8, y - 6)
@@ -223,31 +229,32 @@ def ancient_layer(by_id, events):
 
 
 def legend_panel(counter, by_id):
+    # 图例位于左下阿拉伯海空白区（东扩后原右下位置会盖住华南与中南半岛）
     out = ['<g id="map-legend">',
-           '<rect x="706" y="600" width="248" height="326" rx="4" fill="#f3efdd" fill-opacity=".93" stroke="#bbc6ae"/>',
-           '<text x="720" y="656" font-size="13" font-weight="600" fill="#514a37">读图 · 唐贞观年间（629–645）</text>']
-    y = 664
+           '<rect x="36" y="640" width="248" height="290" rx="4" fill="#f3efdd" fill-opacity=".93" stroke="#bbc6ae"/>',
+           '<text x="50" y="664" font-size="13" font-weight="600" fill="#514a37">读图 · 唐贞观年间（629–645）</text>']
+    y = 682
     for phase, name in PHASES.items():
-        out.append(f'<path d="M720 {y - 3}H742" stroke="{COLORS[phase]}" stroke-width="2.4" fill="none"/>')
-        out.append(f'<text x="748" y="{y}" font-size="9.5" fill="#4a4a39">{name}</text>')
+        out.append(f'<path d="M50 {y - 3}H72" stroke="{COLORS[phase]}" stroke-width="2.4" fill="none"/>')
+        out.append(f'<text x="78" y="{y}" font-size="9.5" fill="#4a4a39">{name}</text>')
         y += 13
-    out.append(f'<path d="M720 {y - 3}H742" stroke="#4a4a39" stroke-width="2" stroke-dasharray="5 4" fill="none"/>')
-    out.append(f'<text x="748" y="{y}" font-size="9.5" fill="#4a4a39">虚线＝推测走廊（附依据）</text>')
+    out.append(f'<path d="M50 {y - 3}H72" stroke="#4a4a39" stroke-width="2" stroke-dasharray="5 4" fill="none"/>')
+    out.append(f'<text x="78" y="{y}" font-size="9.5" fill="#4a4a39">虚线＝推测走廊（附依据）</text>')
     y += 13
     for key, (symbol, hint) in SYMBOLS.items():
-        out.append(f'<use href="#{symbol}" transform="translate(727 {y - 3}) scale(.7)"/>')
-        out.append(f'<text x="748" y="{y}" font-size="9.5" fill="#4a4a39">{hint}</text>')
+        out.append(f'<use href="#{symbol}" transform="translate(57 {y - 3}) scale(.7)"/>')
+        out.append(f'<text x="78" y="{y}" font-size="9.5" fill="#4a4a39">{hint}</text>')
         y += 13
-    y += 5
-    out.append(f'<text x="720" y="{y}" font-size="8.5" fill="#5b6b4f">泉草／绿洲小注＝文献景观约位（《西域记》卷一）</text>')
-    y += 11
-    out.append(f'<text x="720" y="{y}" font-size="9.5" fill="#7b7966">编号索引（同名古址只绘一图标）：</text>')
+    y += 3
+    out.append(f'<text x="50" y="{y}" font-size="8.5" fill="#5b6b4f">泉草／绿洲小注＝文献景观约位（《西域记》卷一）</text>')
+    y += 12
+    out.append(f'<text x="50" y="{y}" font-size="9.5" fill="#7b7966">编号索引（同名古址只绘一图标）：</text>')
     y += 12
     for region, ids in INDEX_REGIONS:
         text = f'{region}：' + '　'.join(f'{counter[pid]}{by_id[pid]["name"]}' for pid in ids)
         while text:
-            out.append(f'<text x="720" y="{y}" font-size="8.2" fill="#4a4a39">{escape(text[:27])}</text>')
-            text = text[27:]
+            out.append(f'<text x="50" y="{y}" font-size="8.2" fill="#4a4a39">{escape(text[:40])}</text>')
+            text = text[40:]
             y += 9.2
     out.append('</g>')
     return ''.join(out)
@@ -268,10 +275,7 @@ def static_route_group(journey):
         dash = ' stroke-dasharray="6 4"' if item['inferred'] else ''
         out.append(f'<path d="M{"L".join(xy)}" fill="none" stroke="{color}" stroke-width="2.6" '
                    f'stroke-opacity=".85"{dash} marker-end="url(#arrow-{item["phase"]})">'
-                   f'<title>{escape(f"{item[chr(100)+chr(97)+chr(121)]}")}</title></path>' if False else
-                   f'<path d="M{"L".join(xy)}" fill="none" stroke="{color}" stroke-width="2.6" '
-                   f'stroke-opacity=".85"{dash} marker-end="url(#arrow-{item["phase"]})">'
-                   f'<title>{escape(item["place"])}</title></path>')
+                   f'<title>{escape(item["place"] + " · " + item["date"])}</title></path>')
     out.append('</g>')
     return ''.join(out)
 
@@ -292,6 +296,10 @@ def main():
                           '在其上叠加唐代古地名层与全程行程线；实线为文献可确认的行进次序，'
                           '跨山越漠的推测走廊画虚线并注明依据；现代河道不声称为唐代水系')
     route = route.replace('古地名与行程线另见 route.svg', '古地名层与全程行程线（静图）')
+    start = route.find('<g id="modern-reference-legend"')  # terrain 读图小框与 route 图例重复
+    assert start > -1, 'terrain.svg lacks the modern-reference-legend id'
+    end = route.find('</g></g>', start) + 8  # 该组与外层 map-furniture 组共用收尾标签
+    route = route[:start] + '</g>' + route[end:]  # 补回 map-furniture 的收尾
     (ROOT / 'route.svg').write_text(route, encoding='utf-8')
 
     with tempfile.TemporaryDirectory(prefix='xuanzang-anim-') as tmp:

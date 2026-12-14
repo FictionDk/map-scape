@@ -147,6 +147,94 @@
    "lat": 13.08784,
    "admin1": "IN",
    "population": 4681087
+  },
+  {
+   "name": "太原",
+   "geonames_id": 1793511,
+   "lon": 112.56028,
+   "lat": 37.86944,
+   "admin1": "CN",
+   "population": 5305061
+  },
+  {
+   "name": "北京",
+   "geonames_id": 1816670,
+   "lon": 116.39723,
+   "lat": 39.9075,
+   "admin1": "CN",
+   "population": 18960744
+  },
+  {
+   "name": "成都",
+   "geonames_id": 1815286,
+   "lon": 104.06667,
+   "lat": 30.66667,
+   "admin1": "CN",
+   "population": 20937757
+  },
+  {
+   "name": "昆明",
+   "geonames_id": 1804651,
+   "lon": 102.71833,
+   "lat": 25.03889,
+   "admin1": "CN",
+   "population": 5950578
+  },
+  {
+   "name": "贵阳",
+   "geonames_id": 1809461,
+   "lon": 106.71667,
+   "lat": 26.58333,
+   "admin1": "CN",
+   "population": 4506134
+  },
+  {
+   "name": "南宁",
+   "geonames_id": 1799869,
+   "lon": 108.31667,
+   "lat": 22.81667,
+   "admin1": "CN",
+   "population": 5977185
+  },
+  {
+   "name": "广州",
+   "geonames_id": 1809858,
+   "lon": 113.25,
+   "lat": 23.11667,
+   "admin1": "CN",
+   "population": 18676605
+  },
+  {
+   "name": "河内",
+   "geonames_id": 1581130,
+   "lon": 105.84117,
+   "lat": 21.0245,
+   "admin1": "VN",
+   "population": 8053663
+  },
+  {
+   "name": "万象",
+   "geonames_id": 1651944,
+   "lon": 102.6,
+   "lat": 17.96667,
+   "admin1": "LA",
+   "population": 840940
+  },
+  {
+   "name": "曼谷",
+   "geonames_id": 1609350,
+   "lon": 100.50144,
+   "lat": 13.75398,
+   "admin1": "TH",
+   "population": 5104476
+  },
+  {
+   "name": "仰光",
+   "geonames_id": 1298824,
+   "lon": 96.15611,
+   "lat": 16.80528,
+   "admin1": "MM",
+   "population": 4477638
   }
  ]
 }

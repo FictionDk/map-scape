@@ -39,8 +39,9 @@ def build(journey_path, map_path, template_path, out_path, project_path, marker_
         if len(xy) == 1:
             xy.append(xy[0])
         d = 'M' + ' L'.join(f'{x},{y}' for x, y in xy)
+        tip = (item['place'] + ' · ' + item['date']).replace('&', '&amp;').replace('<', '&lt;').replace('"', '&quot;')
         spec = ' journey-spec' if item.get('inferred') else ''
-        overlays.append(f'<path class="journey-base" d="{d}"/><mask id="mask-{index}" maskUnits="userSpaceOnUse"><path id="reveal-{index}" class="journey-reveal" d="{d}"/></mask><path id="travel-{index}" class="journey-ink{spec}" d="{d}" mask="url(#mask-{index})"/>')
+        overlays.append(f'<path class="journey-base" d="{d}" data-tip="{tip}"/><mask id="mask-{index}" maskUnits="userSpaceOnUse"><path id="reveal-{index}" class="journey-reveal" d="{d}"/></mask><path id="travel-{index}" class="journey-ink{spec}" d="{d}" mask="url(#mask-{index})" data-tip="{tip}"/>')
     svg = Path(map_path).read_text()
     ET.fromstring(svg)
     assert '<!-- journey-lines -->' in svg, 'Missing route insertion anchor'

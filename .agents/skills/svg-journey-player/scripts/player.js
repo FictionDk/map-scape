@@ -12,7 +12,7 @@
   const dayButtons = journey.map((day, i) => {
     const button = document.createElement('button');
     button.textContent = String(day.day).padStart(2, '0');
-    button.title = `第${day.day}${unit} · ${day.place}`;
+    button.title = `第${day.day}${unit} · ${day.place} · ${day.date}`;
     button.setAttribute('aria-label', button.title);
     button.addEventListener('click', () => jump(i));
     byId('days').append(button);
@@ -41,6 +41,8 @@
       byId('day-no').textContent = String(day.day).padStart(2, '0');
       byId('place').textContent = day.place;
       byId('date').textContent = day.date;
+      if (day.date_kind) byId('date').dataset.kind = day.date_kind; else byId('date').removeAttribute('data-kind');
+      byId('date').title = day.date_rel || '';
       byId('note').textContent = day.note;
       byId('distance').textContent = day.distance;
       byId('evidence').textContent = day.evidence;
@@ -123,4 +125,43 @@
   });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { stop(); render(); } });
   render();
+})();
+// Map hover tooltips: adopt every <title> (root included) to kill native browser
+// tooltips; non-root titles become data-tip, the root title becomes aria-label.
+// Delegate pointerover; fixed-position bubble (not clipped by .map-scroll
+// overflow); hidden on scroll.
+(() => {
+  const svg = document.querySelector('#map-scroll svg');
+  if (!svg) return;
+  for (const t of [...svg.querySelectorAll('title')]) {
+    if (t.parentElement === svg) {
+      svg.setAttribute('aria-label', t.textContent);
+      const refs = (svg.getAttribute('aria-labelledby') || '').split(/\s+/).filter(id => id && id !== t.id);
+      if (refs.length) svg.setAttribute('aria-labelledby', refs.join(' '));
+      else svg.removeAttribute('aria-labelledby');
+    } else {
+      t.parentElement.setAttribute('aria-label', t.textContent);
+      t.parentElement.dataset.tip = t.textContent;
+    }
+    t.remove();
+  }
+  const tip = document.createElement('div');
+  tip.id = 'map-tip';
+  tip.className = 'map-tip';
+  tip.hidden = true;
+  document.body.append(tip);
+  let current = null;
+  const move = e => {
+    tip.style.left = Math.min(e.clientX + 14, innerWidth - tip.offsetWidth - 8) + 'px';
+    tip.style.top = Math.min(e.clientY + 16, innerHeight - tip.offsetHeight - 8) + 'px';
+  };
+  svg.addEventListener('pointerover', e => {
+    const el = e.target.closest('[data-tip]');
+    if (el) { current = el; tip.textContent = el.dataset.tip; tip.hidden = false; move(e); }
+  });
+  svg.addEventListener('pointermove', e => { if (current) move(e); });
+  svg.addEventListener('pointerout', e => {
+    if (current && !current.contains(e.relatedTarget)) { current = null; tip.hidden = true; }
+  });
+  addEventListener('scroll', () => { current = null; tip.hidden = true; }, true);
 })();

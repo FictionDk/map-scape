@@ -45,6 +45,11 @@ description: 把行程 JSON、底图 SVG 与 HTML 模板合成为一个自包含
 
 参考实现见 `scripts/player.template.html`（中性样式，可直接用作新项目起点；项目皮肤模板如 `liangjing/player.html.in` 自定页头、图例与文案）。
 
+## 悬停浮窗与纪年徽记
+
+播放器脚本自动启用地图悬停浮窗：底图内**全部** `<title>` 元素（含 svg 根标题）都会被采纳后移除，以消灭浏览器原生延迟提示——非根标题转为父元素的 `data-tip`，svg 根标题转为 svg 的 `aria-label`（并从 `aria-labelledby` 中剔除其 id）。鼠标/触摸悬停时显示 `#map-tip` 气泡；事件委托覆盖 `<use>`、`<g>` 与 `<path>`。皮肤模板需含 `.map-tip` CSS（参考 `scripts/player.template.html`）。journey 条目另有可选字段 `date_kind`（`"recorded"`＝文献年月、`"inferred"`＝学界推定）与 `date_rel`（相对时间原文），date 元素据此显示「文献／推定」徽记并把 `date_rel` 放进 title；字段缺失时行为与旧版一致。
+多模态截图验收可用 `scripts/vlm-check.py`（`-p PROMPT | --prompt-file FILE` + 若干 PNG，模型输出 JSON，取全部布尔值判定，全真退出 0）。
+
 ## 构建
 
 ```bash
